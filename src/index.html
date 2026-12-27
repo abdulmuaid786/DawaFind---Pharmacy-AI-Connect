@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DawaFind · Medicine search &amp; stock comparison</title>
+    <meta
+      name="description"
+      content="Search 1,000 US medicine records and compare simulated prices and stock at three demo branches in Islamabad."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath stroke='%2300795b' stroke-width='11' d='M16 1v30M1 16h30'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="./dm.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link href="./app.css" rel="stylesheet" />
+    <script defer src="./lucide.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body class="text-ink font-sans">
+    <header class="border-b border-[#e9eeec]">
+      <div class="wrap flex items-center justify-between gap-5 py-5">
+        <button
+          data-act="home"
+          class="brand flex items-center"
+          aria-label="DawaFind home"
+        >
+          <svg
+            viewBox="0 0 42 42"
+            width="39"
+            height="39"
+            fill="#008265"
+            aria-hidden="true"
+          >
+            <path
+              d="M13 6Q13 1 18 1H24Q29 1 29 6V13H36Q41 13 41 18V24Q41 29 36 29H29V36Q29 41 24 41H18Q13 41 13 36V29H6Q1 29 1 24V18Q1 13 6 13H13Z"
+            />
+            <path
+              fill="white"
+              d="M21 29L13.7 21.5C9 16 16.3 10.5 21 16C25.7 10.5 33 16 28.3 21.5Z"
+            />
+          </svg>
+          <span>Dawa<span class="text-greenleaf">Find</span></span>
+        </button>
+        <nav class="flex items-center gap-8" aria-label="Main">
+          <button data-act="home" id="shopNav" class="current">Browse</button>
+          <button data-act="saved" id="savedNav">Saved</button>
+          <button data-act="ai" class="navAI">
+            <i data-lucide="sparkles"></i> AI Connect</button
+          ><button data-act="compare" id="compareNav">Compare</button>
+        </nav>
+        <div class="flex items-center gap-5 controls">
+          <button
+            data-act="branch"
+            class="flex items-center gap-2"
+            aria-label="Select a branch"
+          >
+            <i data-lucide="map-pin" class="text-greenleaf"></i
+            ><span id="location"></span
+            ><i data-lucide="chevron-down" class="small"></i>
+          </button>
+          <button
+            data-act="bag"
+            class="bag flex items-center gap-2"
+            aria-label="View bag"
+          >
+            <i data-lucide="shopping-bag"></i
+            ><span class="hidden sm:inline">Bag</span><span id="qty">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero relative overflow-hidden">
+        <img src="./kit.png" alt="" class="art" fetchpriority="high" />
+        <div class="relative z-10 heroCopy">
+          <div class="eyebrow flex items-center gap-2">
+            <span></span>ISLAMABAD <b>·</b> DEMO PHARMACY
+          </div>
+          <h1>
+            Find medicines.<br /><span class="text-greenleaf"
+              >Compare stock.</span
+            >
+          </h1>
+          <p class="mt-3 mb-6">
+            Explore 1,000 medicines and 60 pharmacy essentials.
+          </p>
+          <form
+            id="searchForm"
+            role="search"
+            class="bg-white flex items-center gap-3"
+          >
+            <i data-lucide="search"></i>
+            <input
+              type="search"
+              aria-label="Search products"
+              id="query"
+              placeholder="Search a medicine, ingredient or product"
+              class="flex-1 min-w-0"
+              maxlength="180"
+            />
+            <button class="primary" type="button" data-act="ai">
+              <i data-lucide="sparkles"></i>Ask AI
+            </button>
+          </form>
+          <div class="quick">
+            <span>Try asking</span>
+            <button data-act="example" data-id="0">Find one branch</button>
+            <button data-act="example" data-id="1">Under Rs. 500</button>
+            <button data-act="example" data-id="2">Roman Urdu</button>
+          </div>
+        </div>
+      </section>
+      <section id="catalog" class="scroll-mt-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="headingrow">
+            <h2 id="title">Explore products</h2>
+            <span id="count"></span>
+          </div>
+          <div class="flex gap-3 items-center">
+            <button class="filterbtn" data-act="filters" id="filterbutton">
+              <i data-lucide="sliders-horizontal"></i><span>Filters</span>
+            </button>
+            <div class="sort relative flex items-center gap-2">
+              <i data-lucide="arrow-up-down"></i>
+              <select aria-label="Sort products" id="sort">
+                <option value="default">Featured</option>
+                <option value="asc">Price low to high</option>
+                <option value="desc">Price high to low</option>
+                <option value="az">Name A–Z</option>
+                <option value="stock">In stock first</option></select
+              ><i data-lucide="chevron-down" class="small"></i>
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex flex-wrap gap-2.5"
+          id="filters"
+          role="group"
+          aria-label="Categories"
+        ></div>
+        <div id="applied"></div>
+        <div id="gridTop"></div>
+        <div
+          class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"
+          id="grid"
+        ></div>
+        <div id="pages" aria-label="Catalog pages"></div>
+        <div class="sr-only" id="summary" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer
+      class="wrap mt-12 border-t flex flex-wrap gap-4 justify-between py-7 text-sm text-slate-600"
+    >
+      <p>
+        Medicine data from
+        <a
+          href="https://open.fda.gov/data/drugsfda/"
+          target="_blank"
+          rel="noopener"
+          >US FDA · Drugs@FDA</a
+        >. Demo prices and stock only. No orders or medical advice.
+      </p>
+      <button class="font-bold text-greenleaf" data-act="about">
+        How DawaFind uses AI Connect
+      </button>
+    </footer>
+    <dialog id="panel" aria-labelledby="heading">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h2 id="heading"></h2>
+        <button class="icon" aria-label="Close" data-act="close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <button id="compareBar" data-act="compare" hidden></button>
+    <div id="toast" role="status"></div>
+    <noscript>Please enable JavaScript to browse this demo.</noscript>
+  </body>
+</html>
